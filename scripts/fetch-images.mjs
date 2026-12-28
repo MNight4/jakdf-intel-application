@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const REPO = process.env.IMAGES_REPO_URL || "https://github.com/MinecraftNight4/jakdf-backup-data";
+const REPO = process.env.IMAGES_REPO_URL || "https://github.com/MNight4/jakdf-backup-data";
 const OUT = fileURLToPath(new URL("../public/units", import.meta.url));
 const KINDS = ["characters", "weapons", "uniparts"];
 

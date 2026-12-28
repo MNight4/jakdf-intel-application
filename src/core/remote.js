@@ -8,8 +8,8 @@
 // workflow del repo de datos: se bajan al arrancar y se guardan en IndexedDB segun el checksum de version.json.
 import { idbGet, idbSet } from "./idb.js";
 
-export const RAW = "https://raw.githubusercontent.com/MinecraftNight4/jakdf-backup-data/refs/heads/main";
-export const CDN = "https://cdn.jsdelivr.net/gh/MinecraftNight4/jakdf-backup-data@HEAD";
+export const RAW = "https://raw.githubusercontent.com/MNight4/jakdf-backup-data/refs/heads/main";
+export const CDN = "https://cdn.jsdelivr.net/gh/MNight4/jakdf-backup-data@HEAD";
 
 const MAPPINGS = {
   "raw.githubusercontent.com": "/gh",
