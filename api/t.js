@@ -21,6 +21,7 @@ export default async function handler(req, res) {
   const url = process.env.UPSTASH_REDIS_REST_URL;
   const token = process.env.UPSTASH_REDIS_REST_TOKEN;
   if (!url || !token) {
+    console.error("telemetry off: faltan UPSTASH_REDIS_REST_URL o UPSTASH_REDIS_REST_TOKEN");
     res.setHeader("X-Telemetry", "off");
     return res.status(204).end();
   }
@@ -41,17 +42,24 @@ export default async function handler(req, res) {
   lastSeen.set(marker, now);
 
   // X-Telemetry (solo diagnostico, sin datos): sent | off | throttled | up-<codigo> | error
+  // Los fallos van al log del Worker (Observability). Nunca se registra la URL, el token ni el usuario.
   let state = "sent";
   try {
+    if (!url.startsWith("https://")) throw new TypeError("UPSTASH_REDIS_REST_URL debe ser la URL REST https://, no rediss://");
     const reply = await fetch(url, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify(["HINCRBY", hourKey(), event.tool, 1]),
       signal: AbortSignal.timeout(3000),
     });
-    if (!reply.ok) state = `up-${reply.status}`;
-  } catch {
+    if (!reply.ok) {
+      state = `up-${reply.status}`;
+      console.error(`telemetry: Upstash respondio ${reply.status}`);
+    }
+  } catch (err) {
     state = "error";                         // la telemetria nunca debe afectar a la Activity
+    // El mensaje de fetch puede incluir la URL con su contraseña: solo se registra el texto propio o el tipo de error.
+    console.error("telemetry:", url.startsWith("https://") ? err?.name : err.message);
   }
   res.setHeader("X-Telemetry", state);
   return res.status(204).end();
