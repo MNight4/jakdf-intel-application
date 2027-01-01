@@ -4,8 +4,22 @@ import { withTimeout } from "./timeout.js";
 const clientId = import.meta.env.VITE_DISCORD_CLIENT_ID;
 export const sdk = new DiscordSDK(clientId);
 
+/** "Reload Activity" deja ``document.referrer`` en la propia Activity. El SDK lo usa como targetOrigin
+ *  del handshake y el navegador tira el postMessage: ``ready()`` no contesta nunca. Si el referrer ya es
+ *  Discord no se reenvia: un segundo handshake en un iframe sano lo rompe. */
+function retargetHandshake() {
+  const origin = sdk.sourceOrigin;
+  if (typeof origin !== "string" || origin === "*") return;
+  let host = "";
+  try { host = new URL(origin).hostname; } catch { /* referrer que no es una URL: reintentar abierto */ }
+  if (host === "discord.com" || host.endsWith(".discord.com") || host === "discordapp.com" || host.endsWith(".discordapp.com") || host === "staging.discord.co") return;
+  sdk.sourceOrigin = "*";
+  sdk.handshake();
+}
+
 /** Abre sesion con Discord. Devuelve { token, user } (user: id, username, global_name, avatar). */
 export async function login() {
+  retargetHandshake();
   await withTimeout(sdk.ready(), 20_000, "Discord");
   let code;
   try {

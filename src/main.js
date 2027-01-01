@@ -82,7 +82,7 @@ for (const promise of Object.values(early)) promise.catch(() => {});
 (async () => {
   let stage = "";                                              // que se estaba haciendo si algo falla
   watchCompactMode();
-  const stopLoading = startLoading({ delay: 0 });          // mientras Discord y el servidor responden
+  const stopLoading = startLoading({ delay: 0, maxCreep: 30 }); // no pasar de 30 hasta que Discord conteste: mas arriba parece colgado
   try {
     stage = "Couldn't sign in with Discord.";
     const session = await login();

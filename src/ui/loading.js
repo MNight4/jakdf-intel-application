@@ -22,6 +22,7 @@ const EXIT_MS = 850;                                 // igual que la animacion `
 const FADE_MS = 350;                                 // igual que ``.loading.fade``
 let pctEl = null, progressTimer = 0, leaveTimer = 0;
 let shown = 0, goal = 0;                             // porcentaje en pantalla y el minimo confirmado por quien carga
+let creepMax = 95;                                   // tope del avance automatico hasta que ``progress`` suba ``goal``
 let leaving = false;
 let boostTimer = 0, boostReady = 0;
 let enteredAt = 0;                                   // cuando termina de entrar la furgoneta
@@ -87,9 +88,10 @@ let opened = false;                                  // la pantalla esta (o esta
 
 const paint = () => { pctEl.textContent = `${Math.floor(shown)}%`; };
 
-/** Mientras se carga: sigue a ``goal`` y, sin noticias, avanza solo cada vez mas despacio (nunca pasa de 95). */
+/** Mientras se carga: sigue a ``goal`` y, sin noticias, avanza solo hacia ``creepMax`` (como mucho 95). */
 function creep() {
-  const next = shown + Math.max(0, 95 - shown) * 0.012;
+  const cap = Math.min(95, Math.max(creepMax, goal));
+  const next = shown + Math.max(0, cap - shown) * 0.012;
   shown = Math.min(99, Math.max(next, shown + (goal - shown) * 0.2));
   paint();
 }
@@ -154,13 +156,15 @@ function leave() {
 /** Muestra la pantalla de carga. Devuelve la funcion que la quita (varias a la vez: se queda hasta que acaben todas).
  *  ``stop(false)`` = la carga fallo: se quita al momento, sin la salida de la furgoneta.
  *  ``stop.progress(n)`` = ya va al menos por el n %.
- *  ``delay``: ms de espera antes de mostrarla (evita un parpadeo si lo que se carga es instantaneo). */
-export function startLoading({ delay = 140 } = {}) {
+ *  ``delay``: ms de espera antes de mostrarla (evita un parpadeo si lo que se carga es instantaneo).
+ *  ``maxCreep``: tope del % automatico mientras nadie llama a ``progress`` (95 = como siempre). */
+export function startLoading({ delay = 140, maxCreep = 95 } = {}) {
   let done = false;
   pending++;
   if (pending === 1) {
     clearTimeout(showTimer);
     goal = 0;
+    creepMax = maxCreep;
     if (delay > 0 && !leaving) showTimer = setTimeout(() => { if (pending > 0) open(); }, delay);
     else open();
   }
