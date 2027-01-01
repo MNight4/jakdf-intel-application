@@ -3,6 +3,9 @@
 El pie del menu principal muestra `v<version> · <build>`: la version sube con cada entrega y el build es el commit de
 Vercel (en local, la fecha/hora UTC). Si no ves la version nueva, el despliegue todavia no se actualizo.
 
+## Sin publicar
+- Cuando una imagen o un icono no carga (o no viene en los datos) aparece el logo `public/img/no-image.png`: noticias, artículos, calendario, unidades, armas, uniparts, fotos de perfil e imagen compartida del squad.
+
 ## 0.5.12
 - El catalogo (`/manifest.json`) y `calc.json` se leen como archivos estaticos y se guardan en IndexedDB por build. `/api/manifest` solo redirige: ya no descarga ni recorta los manifiestos de ~20 MB.
 - News Desk, el calendario y el aviso de juego caido leen `jakdf-backup-data` en el cliente (mappings `/gh` y `/tv`). El Worker ya no publica `/api/news` ni `/api/news-desk`. Las imagenes no pasan por `/api/media`.

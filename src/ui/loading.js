@@ -1,4 +1,5 @@
-// Pantalla de carga: banner animado con un mensaje que cambia solo, y bloquea toda la interfaz mientras dura.
+// Pantalla de carga: furgoneta que entra, espera y se va, con porcentaje y un mensaje que cambia solo; bloquea toda la interfaz mientras dura.
+// Los estilos y animaciones estan en loading.css.
 // Los mensajes salen de /loading-tips.json (editable sin tocar el codigo); si no se puede leer se usan los de abajo.
 import { h } from "./dom.js";
 
@@ -8,6 +9,22 @@ let seconds = 10;
 let pending = 0;
 let overlay = null, tipEl = null, tipTimer = 0, showTimer = 0, hideTimer = 0, lastTip = -1;
 const blocked = [];                                  // elementos a los que se les puso ``inert``
+
+const FRAMES = ["/img/loading_van_1.png", "/img/loading_van_2.png"];
+if (typeof Image === "function") for (const src of FRAMES) new Image().src = src;
+
+const TICK_MS = 50;
+const BOOST_MS = 1200;                               // igual que la animacion ``lboost``
+const BOOST_COOLDOWN_MS = 2500;                      // desde que empieza un acelerón hasta que se puede pedir otro
+const BOOST_RATE = 2.5;                              // cuanto mas rapido van la calle, las particulas y el vaiven
+const ENTER_MS = 800;                                // igual que la animacion ``lenter``
+const EXIT_MS = 850;                                 // igual que la animacion ``lexit``
+const FADE_MS = 350;                                 // igual que ``.loading.fade``
+let pctEl = null, progressTimer = 0, leaveTimer = 0;
+let shown = 0, goal = 0;                             // porcentaje en pantalla y el minimo confirmado por quien carga
+let leaving = false;
+let boostTimer = 0, boostReady = 0;
+let enteredAt = 0;                                   // cuando termina de entrar la furgoneta
 
 /** Lee los mensajes (una vez, sin bloquear nada). */
 export async function loadTips() {
@@ -31,18 +48,67 @@ function nextTip() {
 
 function build() {
   tipEl = h("p", { class: "ltip" });
+  pctEl = h("p", { class: "lpct", "aria-hidden": "true" });
   overlay = h("div", { class: "loading", role: "status", "aria-live": "polite", "aria-label": "Loading" },
-    h("div", { class: "lbanner" }, h("img", { src: "/img/loading_banner.webp", alt: "", draggable: "false" }), tipEl));
+    pctEl,
+    h("div", { class: "lscene" },
+      h("div", { class: "lvan" }, h("div", { class: "lboost" }, h("div", { class: "lsway" }, FRAMES.map((src) => h("img", { src, alt: "", draggable: "false" }))))),
+      h("div", { class: "lroad" })),
+    tipEl);
+  overlay.addEventListener("pointerdown", boost);
   document.body.append(overlay);
+}
+
+/** Cambia la velocidad de las animaciones en marcha sin que salten (la calle sigue desde donde estaba). */
+function setSpeed(rate) {
+  const names = ["lroad", "lsway", "lframe-a", "lframe-b"];
+  for (const anim of overlay.getAnimations?.({ subtree: true }) || []) {
+    if (names.includes(anim.animationName)) anim.updatePlaybackRate(rate);
+  }
+}
+
+function endBoost() {
+  clearTimeout(boostTimer);
+  overlay.classList.remove("boost");
+  setSpeed(1);
+}
+
+/** Easter egg: tocar la pantalla de carga. Solo con la furgoneta ya en el medio, y con enfriamiento. */
+function boost() {
+  const now = Date.now();
+  if (leaving || now < enteredAt || now < boostReady) return;
+  boostReady = now + BOOST_COOLDOWN_MS;
+  overlay.classList.add("boost");
+  setSpeed(BOOST_RATE);
+  boostTimer = setTimeout(endBoost, BOOST_MS);
 }
 
 let opened = false;                                  // la pantalla esta (o esta a punto de estar) visible
 
+const paint = () => { pctEl.textContent = `${Math.floor(shown)}%`; };
+
+/** Mientras se carga: sigue a ``goal`` y, sin noticias, avanza solo cada vez mas despacio (nunca pasa de 95). */
+function creep() {
+  const next = shown + Math.max(0, 95 - shown) * 0.012;
+  shown = Math.min(99, Math.max(next, shown + (goal - shown) * 0.2));
+  paint();
+}
+
 function open() {
   opened = true;
+  leaving = false;
   clearTimeout(hideTimer);
+  clearTimeout(leaveTimer);
   if (!overlay) build();
   overlay.hidden = false;
+  overlay.classList.remove("leave", "fade");
+  endBoost();
+  boostReady = 0;
+  enteredAt = Date.now() + ENTER_MS;
+  shown = 0;
+  paint();
+  clearInterval(progressTimer);
+  progressTimer = setInterval(creep, TICK_MS);
   tipEl.textContent = nextTip();
   clearInterval(tipTimer);
   tipTimer = setInterval(() => { tipEl.textContent = nextTip(); }, seconds * 1000);
@@ -52,39 +118,77 @@ function open() {
   requestAnimationFrame(() => { if (opened) overlay.classList.add("show"); });   // si se cerro antes del frame, no mostrarla
 }
 
+const release = () => { while (blocked.length) blocked.pop().inert = false; };
+
+/** Quita la pantalla sin animacion de salida (errores). */
 function close() {
   opened = false;
+  leaving = false;
   clearInterval(tipTimer);
+  clearInterval(progressTimer);
+  clearTimeout(leaveTimer);
   overlay.classList.remove("show");
-  while (blocked.length) blocked.pop().inert = false;
+  release();
   hideTimer = setTimeout(() => { overlay.hidden = true; }, 220);
 }
 
+/** Todo listo: el contador llega a 100, la furgoneta (ya en el medio) acelera y sale, y la pantalla se desvanece. */
+function leave() {
+  leaving = true;
+  clearInterval(progressTimer);
+  const step = Math.max(1, (100 - shown) / 5);       // llega a 100 en ~1/4 de segundo
+  progressTimer = setInterval(() => {
+    shown = Math.min(100, shown + step);
+    paint();
+    if (shown < 100 || Date.now() < enteredAt) return;     // primero termina de entrar: asi no salta
+    clearInterval(progressTimer);
+    overlay.classList.add("show", "leave");
+    leaveTimer = setTimeout(() => {
+      overlay.classList.add("fade");
+      release();                                     // ya se puede tocar lo de abajo
+      leaveTimer = setTimeout(close, FADE_MS);
+    }, EXIT_MS);
+  }, TICK_MS);
+}
+
 /** Muestra la pantalla de carga. Devuelve la funcion que la quita (varias a la vez: se queda hasta que acaben todas).
+ *  ``stop(false)`` = la carga fallo: se quita al momento, sin la salida de la furgoneta.
+ *  ``stop.progress(n)`` = ya va al menos por el n %.
  *  ``delay``: ms de espera antes de mostrarla (evita un parpadeo si lo que se carga es instantaneo). */
 export function startLoading({ delay = 140 } = {}) {
   let done = false;
   pending++;
   if (pending === 1) {
     clearTimeout(showTimer);
-    if (delay > 0) showTimer = setTimeout(() => { if (pending > 0) open(); }, delay);
+    goal = 0;
+    if (delay > 0 && !leaving) showTimer = setTimeout(() => { if (pending > 0) open(); }, delay);
     else open();
   }
-  return () => {
+  const stop = (ok = true) => {
     if (done) return;
     done = true;
     pending = Math.max(0, pending - 1);
     if (pending === 0) {
       clearTimeout(showTimer);
-      if (opened) close();
+      if (!opened) return;
+      if (ok) leave(); else close();
     }
   };
+  stop.progress = (value) => { if (!done) goal = Math.max(goal, Math.min(99, value)); };
+  return stop;
 }
 
 /** Atajo: ``await withLoading(promesa)``. */
 export async function withLoading(promise, options) {
   const stop = startLoading(options);
-  try { return await promise; } finally { stop(); }
+  try {
+    const value = await promise;
+    stop();
+    return value;
+  } catch (err) {
+    stop(false);
+    throw err;
+  }
 }
 
 /** Quita la pantalla de carga pase lo que pase (para mostrar un error). */
