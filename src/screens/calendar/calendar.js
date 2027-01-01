@@ -1,7 +1,7 @@
 // Pantalla CALENDAR: lineas de tiempo por semanas (estilo ZZZ). Fechas en la zona horaria del usuario.
 import { h, mount } from "../../ui/dom.js";
 import { barColor, barSpan, buildWeeks, dayLabel, fmtDate, fmtLong, fmtTime, isoWeek, normalize, readLast, timerText, visibleWeeks, weekCount } from "./calendarModel.js";
-import { icon } from "../../ui/icons.js";
+import { icon, missingImage } from "../../ui/icons.js";
 import { fetchCalendar, fetchLast, remote } from "../../core/remote.js";
 import { prefGet, prefSet } from "../../core/prefs.js";
 import { errorScreen } from "../error/error.js";
@@ -18,7 +18,7 @@ const NOTE = "ℹ️ The date is from your timezone, not from Japan.";
 const logoBox = (src, zoom = false) => {
   const url = src ? remote(src) : "";                 // las URL de imagen pasan por el proxy de Discord (/tw, /kj8)
   const box = h("div", { class: `dlogo${zoom && url ? " zoom" : ""}`, onClick: zoom && url ? () => zoomImage(url) : null },
-    url ? h("img", { src: url, alt: "" }) : icon("broken_image"));
+    url ? h("img", { src: url, alt: "" }) : missingImage());
   box.querySelector("img")?.addEventListener("error", () => box.replaceWith(logoBox("")), { once: true });   // URL firmada caducada: icono vacio, sin zoom
   return box;
 };
