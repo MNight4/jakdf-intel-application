@@ -2,7 +2,7 @@
 // Pasa solo a la siguiente: cuando el titulo largo termino de deslizarse (ida y vuelta) o, si cabe entero, a los 8 s.
 import { sdk } from "../../core/discord.js";
 import { h } from "../../ui/dom.js";
-import { icon, missingImage, orMissing } from "../../ui/icons.js";
+import { icon } from "../../ui/icons.js";
 import { remote } from "../../core/remote.js";
 
 const IDLE_MS = () => Number(window.__NEWS_IDLE_MS) || 8000;    // (la variable solo la usan las pruebas)
@@ -22,11 +22,12 @@ export function countdown(seconds) {
 
 const alive = (item, now = Date.now() / 1000) => !item.expire || item.expire > now;
 
-const noImage = () => h("div", { class: "noimg" }, missingImage());
-/** Imagen de la tarjeta por URL (pasa por el proxy de Discord). Las URL firmadas caducan: si falla, se muestra el logo de "sin imagen". */
+const noImage = () => h("div", { class: "noimg" }, icon("breaking_news_alt_1"));
+/** Imagen de la tarjeta por URL (pasa por el proxy de Discord). Las URL firmadas caducan: si falla, se muestra el recuadro vacio. */
 function newsImage(src) {
   const img = h("img", { src: remote(src), alt: "", draggable: "false" });
-  return orMissing(img, noImage);
+  img.addEventListener("error", () => img.replaceWith(noImage()), { once: true });
+  return img;
 }
 
 /** Cuadro 16:9 vacio (cargando / sin noticias). */

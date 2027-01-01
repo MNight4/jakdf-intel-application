@@ -3,7 +3,6 @@
 import { prefixColor } from "../../lib/md5.js";
 import { assetSources, withFallback } from "../../core/remote.js";
 import { charColor } from "../../core/state.js";
-import { NO_IMAGE } from "../../ui/icons.js";
 
 export const EMPTY_NAME = "—";
 const CELL = 150, SEP = 52, GAP = 10, PAD = 12, INNER = CELL - 16, NAME_H = 46;
@@ -79,7 +78,7 @@ export async function squadImage({ slots, title, description, byUuid, scale = 2,
 
   const [duo, amp, ...icons] = await Promise.all([
     loadImage(`${base}/icon/duo.png`), loadImage(`${base}/icon/and.png`),
-    ...slots.map((uuid) => (uuid ? loadImage(...assetSources("characters", uuid), NO_IMAGE) : null)),
+    ...slots.map((uuid) => (uuid ? loadImage(...assetSources("characters", uuid)) : null)),
   ]);
 
   const canvas = document.createElement("canvas");

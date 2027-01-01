@@ -1,15 +1,16 @@
 // Piezas de interfaz reutilizables: barra de scroll siempre visible, texto que se desplaza,
 // tooltips (ratón y tacto), dialogos, avisos y copiar al portapapeles.
 import { h } from "./dom.js";
-import { icon, missingImage } from "./icons.js";
+import { icon } from "./icons.js";
 import { assetSources, withFallback } from "../core/remote.js";
 import { displayName } from "../core/user.js";
 import { avatarImg } from "./avatar.js";
 
 // ---------------- icono de personaje ----------------
 export function unitIcon(char) {
+  const fallback = h("span", { class: "fallback" }, char.name.slice(0, 2));
   const img = h("img", { alt: "", loading: "lazy", draggable: "false" });    // loading va antes que src
-  return withFallback(img, assetSources("characters", char.uuid), () => img.replaceWith(missingImage("fallback")));
+  return withFallback(img, assetSources("characters", char.uuid), () => img.replaceWith(fallback));
 }
 
 // ---------------- scroll con barra siempre visible ----------------
