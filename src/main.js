@@ -18,7 +18,6 @@ import * as S from "./screens/squad/squadState.js";
 import { toast } from "./ui/ui.js";
 import { startLastWatch } from "./core/lastWatch.js";
 import "./styles/styles.css";
-import "./ui/loading.css";
 
 configureZlib({ deflate: (b) => zlibSync(b, { level: 9 }), inflate: (b) => unzlibSync(b) });
 
@@ -85,19 +84,16 @@ for (const promise of Object.values(early)) promise.catch(() => {});
   try {
     stage = "Couldn't sign in with Discord.";
     const session = await login();
-    stopLoading.progress(35);
     setToken(session.token);
     state.user = session.user;
     stage = "Couldn't load the units list.";
     await early.colors;
     state.roster = sortRoster(await early.roster);
-    stopLoading.progress(65);
     stage = "Couldn't load the weapons and uniparts.";
     const [weapons, uniparts, calc] = await Promise.all([early.weapons, early.uniparts, early.calc]);
     state.weapons = weapons.sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
     state.weaponByUuid = new Map(state.weapons.map((w) => [w.uuid, w]));
     state.unipart = new Map(uniparts.map((u) => [u.uuid, u]));
-    stopLoading.progress(90);
     applyCharacterRules(calc, state.roster);
     state.calc = calc;
     stage = "";
@@ -118,7 +114,7 @@ for (const promise of Object.values(early)) promise.catch(() => {});
     stopLoading();
     startLastWatch();
   } catch (err) {
-    stopLoading(false);
+    stopLoading();
     errorScreen(app, err, stage);
   }
 })();
