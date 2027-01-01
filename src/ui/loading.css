@@ -1,0 +1,43 @@
+/* Pantalla de carga: la furgoneta entra por la derecha, se queda en el medio sobre la calle y se va por la izquierda.
+   Fases: .show (entra y espera) -> .leave (la furgoneta acelera y sale) -> .fade (la pantalla se desvanece). */
+.loading { position: fixed; inset: 0; z-index: 95; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; overflow: hidden; opacity: 0; transition: opacity .2s; cursor: progress;
+  background: radial-gradient(ellipse at center, rgba(52, 150, 152, .96) 0%, rgba(20, 78, 80, .96) 50%, rgba(2, 14, 14, .97) 100%); }
+.loading.show { opacity: 1; }
+.loading.fade { opacity: 0; transition-duration: .35s; pointer-events: none; }
+
+.lpct { margin: 0; color: #fff; font-size: clamp(24px, 6vh, 40px); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 2px 6px #000; }
+
+.lscene { --van: clamp(120px, min(38vw, 32vh), 230px); --road: min(72vw, 460px); flex: none; width: var(--road); display: flex; flex-direction: column; align-items: center; }
+.lvan { width: var(--van); aspect-ratio: 440 / 320; animation: lenter .8s cubic-bezier(.2, .7, .3, 1) both; }
+.lsway { position: relative; width: 100%; height: 100%; animation: lsway 1.1s ease-in-out infinite alternate; }
+.lsway img { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-user-drag: none; user-select: none; }
+/* easter egg: al tocar, un acelerón hacia delante y vuelta al centro */
+.lboost { width: 100%; height: 100%; }
+.loading.boost .lboost { animation: lboost 1.2s ease-in-out; }
+/* los dos dibujos se turnan para que las particulas parezcan salir disparadas */
+.lsway img:first-child { animation: lframe-a .24s steps(1) infinite; }
+.lsway img:last-child { animation: lframe-b .24s steps(1) infinite; }
+
+/* calle 2D: una linea recta y corta, con margen a los lados y tramos blancos */
+.lroad { width: 100%; height: 9px; background: url("/img/loading_road.png") repeat-x 0 0 / 192px 9px; image-rendering: pixelated;
+  animation: lroad .6s linear infinite; }
+
+.ltip { margin: 0; padding: 0 16px; min-height: 2.5em; max-width: min(94vw, 900px); text-align: center; color: #fff; font-size: clamp(13px, 2.6vw, 18px); line-height: 1.25; text-shadow: 0 2px 6px #000, 0 0 2px #000; }
+
+/* salida: toma impulso hacia atras, acelera y se desvanece al llegar al final de la calle */
+.loading.leave .lvan { animation: lexit .85s cubic-bezier(.55, 0, .85, .35) forwards; }
+.loading.leave .lsway { animation: none; }
+.loading.leave .lsway img:first-child, .loading.leave .lsway img:last-child { animation-duration: .12s; }
+
+@keyframes lsway { from { transform: translateX(-7px); } to { transform: translateX(7px); } }     /* solo adelante y atras */
+@keyframes lboost { 30%, 55% { transform: translateX(calc(var(--van) * -.25)); } }
+@keyframes lframe-a { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes lframe-b { 0% { opacity: 0; } 50% { opacity: 1; } }
+@keyframes lroad { from { background-position: 0 0; } to { background-position: 192px 0; } }
+@keyframes lenter { from { transform: translateX(calc(var(--road) / 2)); opacity: 0; } 45% { opacity: 1; } to { transform: translateX(0); opacity: 1; } }
+@keyframes lexit { 0% { transform: translateX(0); opacity: 1; } 22% { transform: translateX(22px); } 65% { opacity: 1; } 100% { transform: translateX(calc(var(--road) / -2)); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .loading.boost .lboost, .lvan, .lsway, .lroad, .lsway img:first-child, .lsway img:last-child, .loading.leave .lvan { animation: none; }
+  .lsway img:last-child { opacity: 0; }
+}

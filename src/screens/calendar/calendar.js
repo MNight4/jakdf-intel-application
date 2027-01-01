@@ -79,7 +79,7 @@ export async function calendarScreen(app) {
     fetchedAt = Date.now();
   }
   const stopLoading = startLoading({ delay: 0 });                     // pantalla de carga mientras se baja el calendario
-  try { await load(); } catch (err) { stopLoading(); return errorScreen(app, err, "Couldn't load the calendar."); }
+  try { await load(); } catch (err) { stopLoading(false); return errorScreen(app, err, "Couldn't load the calendar."); }
   stopLoading();
 
   let weeks, from, to, total;

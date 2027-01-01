@@ -269,14 +269,7 @@ button > .mq { display: block; min-width: 0; max-width: 100%; }
   .acct { align-self: center; }
 }
 
-/* ---------- pantalla de carga ---------- */
-.loading { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; opacity: 0; transition: opacity .2s; cursor: progress;
-  background: radial-gradient(ellipse at center, rgba(150, 150, 150, .10) 0%, rgba(150, 150, 150, .12) 38%, rgba(0, 0, 0, .78) 100%); }
-.loading.show { opacity: 1; }
-.lbanner { position: relative; width: clamp(300px, 84vw, 780px); aspect-ratio: 1199 / 396; }
-.lbanner img { width: 100%; height: 100%; display: block; -webkit-user-drag: none; user-select: none; }
-.ltip { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; width: max-content; max-width: min(94vw, 900px); text-align: center; color: #fff; font-size: clamp(17px, 3.6vw, 26px); line-height: 1.25; text-shadow: 0 2px 6px #000, 0 0 2px #000; }
-
+/* ---------- pantalla de carga: ver ui/loading.css ---------- */
 .loading[hidden], .tip[hidden] { display: none; }
 
 /* ---------- editor de perfil: boton de guardar arriba y parpadeante ---------- */
