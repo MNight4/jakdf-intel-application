@@ -19,6 +19,7 @@ import { toast } from "./ui/ui.js";
 import { startLastWatch } from "./core/lastWatch.js";
 import "./styles/styles.css";
 import "./ui/loading.css";
+import { withTimeout } from "./core/timeout.js";
 
 configureZlib({ deflate: (b) => zlibSync(b, { level: 9 }), inflate: (b) => unzlibSync(b) });
 
@@ -89,11 +90,11 @@ for (const promise of Object.values(early)) promise.catch(() => {});
     setToken(session.token);
     state.user = session.user;
     stage = "Couldn't load the units list.";
-    await early.colors;
-    state.roster = sortRoster(await early.roster);
+    await withTimeout(early.colors, 30_000, "The colors file");
+    state.roster = sortRoster(await withTimeout(early.roster, 30_000, "The units list"));
     stopLoading.progress(65);
     stage = "Couldn't load the weapons and uniparts.";
-    const [weapons, uniparts, calc] = await Promise.all([early.weapons, early.uniparts, early.calc]);
+    const [weapons, uniparts, calc] = await withTimeout(Promise.all([early.weapons, early.uniparts, early.calc]), 30_000, "The game data");
     state.weapons = weapons.sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
     state.weaponByUuid = new Map(state.weapons.map((w) => [w.uuid, w]));
     state.unipart = new Map(uniparts.map((u) => [u.uuid, u]));

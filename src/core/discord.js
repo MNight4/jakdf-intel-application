@@ -1,36 +1,37 @@
 import { DiscordSDK } from "@discord/embedded-app-sdk";
+import { withTimeout } from "./timeout.js";
 
 const clientId = import.meta.env.VITE_DISCORD_CLIENT_ID;
 export const sdk = new DiscordSDK(clientId);
 
 /** Abre sesion con Discord. Devuelve { token, user } (user: id, username, global_name, avatar). */
 export async function login() {
-  await sdk.ready();
+  await withTimeout(sdk.ready(), 20_000, "Discord");
   let code;
   try {
-    ({ code } = await sdk.commands.authorize({
+    ({ code } = await withTimeout(sdk.commands.authorize({
       client_id: clientId,
       response_type: "code",
       state: "",
       prompt: "none",
       scope: ["identify"],
-    }));
+    }), 60_000, "Discord authorize"));             // margen amplio: Discord puede pedir permiso al usuario
   } catch (err) {
     throw wrapped("Discord authorization failed", err);
   }
-  const reply = await fetch("/api/token", {
+  const reply = await withTimeout(fetch("/api/token", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ code }),
-  });
+  }), 20_000, "The sign-in server");
   if (!reply.ok) {
     const body = await reply.json().catch(() => ({}));
     throw new Error(`Could not sign in (the server rejected the Discord code${body.detail ? `: ${body.detail}` : `, HTTP ${reply.status}`})`);
   }
-  const { access_token } = await reply.json();
+  const { access_token } = await withTimeout(reply.json(), 20_000, "The sign-in server");
   let auth;
   try {
-    auth = await sdk.commands.authenticate({ access_token });
+    auth = await withTimeout(sdk.commands.authenticate({ access_token }), 20_000, "Discord authenticate");
   } catch (err) {
     throw wrapped("Discord authentication failed", err);
   }
