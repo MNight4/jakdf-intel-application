@@ -18,7 +18,7 @@ const BOOST_MS = 1200;                               // igual que la animacion `
 const BOOST_COOLDOWN_MS = 2500;                      // desde que empieza un acelerón hasta que se puede pedir otro
 const BOOST_RATE = 2.5;                              // cuanto mas rapido van la calle, las particulas y el vaiven
 const ENTER_MS = 800;                                // igual que la animacion ``lenter``
-const EXIT_MS = 250;                                 // la furgoneta sale de la pantalla
+const EXIT_MS = 250;                                 // la furgoneta llega al final de la calle
 const FADE_MS = 150;                                 // igual que ``.loading.fade``
 let pctEl = null, progressTimer = 0, leaveTimer = 0;
 let shown = 0, goal = 0;                             // porcentaje en pantalla y el minimo confirmado por quien carga
@@ -135,7 +135,7 @@ function close() {
   hideTimer = setTimeout(() => { overlay.hidden = true; }, 220);
 }
 
-/** Todo listo: marca 100 y la furgoneta sale de la pantalla desde donde este. No hace esperar: lo de abajo ya se puede usar. */
+/** Todo listo: marca 100 y la furgoneta avanza desde donde este y se desvanece al final de la calle. No hace esperar: lo de abajo ya se puede usar. */
 function leave() {
   leaving = true;
   clearInterval(progressTimer);
@@ -147,12 +147,12 @@ function leave() {
   const van = overlay.querySelector(".lvan");
   const style = getComputedStyle(van);
   const from = { transform: style.transform, opacity: style.opacity };          // puede estar todavia entrando
-  const away = -van.parentElement.getBoundingClientRect().width / 2 - window.innerWidth / 2 - van.offsetWidth;
-  if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) exitAnim = van.animate?.([from, { transform: `translateX(${away}px)`, opacity: 1 }], { duration: EXIT_MS, easing: "ease-in", fill: "forwards" });
+  const end = -van.parentElement.getBoundingClientRect().width / 2;            // el centro de la furgoneta llega al final de la calle
+  if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) exitAnim = van.animate?.([from, { opacity: 1, offset: .45 }, { transform: `translateX(${end}px)`, opacity: 0 }], { duration: EXIT_MS, easing: "ease-in", fill: "forwards" });
   leaveTimer = setTimeout(() => {
     overlay.classList.add("fade");
     leaveTimer = setTimeout(close, FADE_MS);
-  }, EXIT_MS - 100);                                  // el fundido empieza antes de que termine de salir
+  }, EXIT_MS);                                        // primero desaparece la furgoneta, despues la pantalla
 }
 
 /** Muestra la pantalla de carga. Devuelve la funcion que la quita (varias a la vez: se queda hasta que acaben todas).
