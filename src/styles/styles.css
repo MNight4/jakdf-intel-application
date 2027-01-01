@@ -269,14 +269,7 @@ button > .mq { display: block; min-width: 0; max-width: 100%; }
   .acct { align-self: center; }
 }
 
-/* ---------- pantalla de carga ---------- */
-.loading { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; opacity: 0; transition: opacity .2s; cursor: progress;
-  background: radial-gradient(ellipse at center, rgba(150, 150, 150, .10) 0%, rgba(150, 150, 150, .12) 38%, rgba(0, 0, 0, .78) 100%); }
-.loading.show { opacity: 1; }
-.lbanner { position: relative; width: clamp(300px, 84vw, 780px); aspect-ratio: 1199 / 396; }
-.lbanner img { width: 100%; height: 100%; display: block; -webkit-user-drag: none; user-select: none; }
-.ltip { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; width: max-content; max-width: min(94vw, 900px); text-align: center; color: #fff; font-size: clamp(17px, 3.6vw, 26px); line-height: 1.25; text-shadow: 0 2px 6px #000, 0 0 2px #000; }
-
+/* ---------- pantalla de carga: ver ui/loading.css ---------- */
 .loading[hidden], .tip[hidden] { display: none; }
 
 /* ---------- editor de perfil: boton de guardar arriba y parpadeante ---------- */
@@ -691,3 +684,25 @@ html[data-platform="mobile"] #app:has(> .screen.squad) { padding-top: 54px; }
   .squad .slots.n8 { --slot: min(var(--s4), calc((38dvh - 10px) / 2)); }
   .squad .slots.n16 { --slot: min(var(--s4), calc((38dvh - 30px) / 4)); }
 }
+
+/* ---- Logo de "sin imagen" (public/img/no-image.png, 62x62 en blanco). Hereda el tamaño que tenian los iconos. ---- */
+.ico.missing img { width: 100%; height: 100%; object-fit: contain; display: block; background: none; box-shadow: none; }
+.news .noimg .ico.missing, .desk-no-media .ico.missing { font-size: 124px; }                 /* 2x exacto: pixeles nitidos */
+.news .noimg .ico.missing img, .desk-no-media .ico.missing img { image-rendering: pixelated; }
+.article-thumb .ico.missing { font-size: 40px; }
+.cal .cinner .dlogo .ico.missing { font-size: 36px; }
+.dialog .dlogo .ico.missing { font-size: 124px; }
+.dialog .dlogo .ico.missing img { image-rendering: pixelated; }
+/* Unidades, armas y uniparts: ocupa la casilla */
+.cell .ico.missing, .slot .ico.missing, .ghost-icon .ico.missing { width: 100%; height: 100%; }
+.cell.used .ico.missing { opacity: .3; }
+/* Fotos de perfil: fondo oscuro, porque el logo es blanco */
+.ico.missing.avatar, .ico.missing.pavatar { background: #031414; overflow: hidden; }
+.ico.missing.avatar { width: 30px; height: 30px; }
+.ico.missing.pavatar { height: auto; aspect-ratio: 1; }
+.article-content > .ico.missing, .article-content p > .ico.missing, .article-top .ico.missing { display: flex; width: 124px; height: 124px; margin: 8px auto; }
+/* El logo es de linea blanca: sobre el naranja de las casillas casi no se ve, y el circulo de los avatares le cortaba el marco. */
+.cell .ico.missing, .slot .ico.missing, .ghost-icon .ico.missing, .ico.missing.fallback { background: #031414; }
+.ico.missing.avatar, .ico.missing.pavatar { box-sizing: border-box; padding: 5px; }
+.ico.missing.pavatar { padding: 17px; }
+.idcard .ico.missing.pavatar { padding: 6px; }
