@@ -7,7 +7,6 @@
 // La lista de nombres (manifest/light_manifest.json) y el calculador (manifest/light_catalog.json) los genera el
 // workflow del repo de datos: se bajan al arrancar y se guardan en IndexedDB segun el checksum de version.json.
 import { idbGet, idbSet } from "./idb.js";
-import { withTimeout } from "./timeout.js";
 
 export const RAW = "https://raw.githubusercontent.com/MNight4/jakdf-backup-data/refs/heads/main";
 export const CDN = "https://cdn.jsdelivr.net/gh/MNight4/jakdf-backup-data@HEAD";
@@ -57,19 +56,15 @@ export function withFallback(img, sources, onFail) {
   return img;
 }
 
-function getJson(path) {
-  return withTimeout((async () => {
-    const reply = await fetch(remote(`${RAW}/${path}`), { cache: "no-cache" });
-    if (!reply.ok) throw new Error(`${path}: error ${reply.status}`);
-    return reply.json();
-  })(), 25_000, path);
+async function getJson(path) {
+  const reply = await fetch(remote(`${RAW}/${path}`), { cache: "no-cache" });
+  if (!reply.ok) throw new Error(`${path}: error ${reply.status}`);
+  return reply.json();
 }
-function getText(path) {
-  return withTimeout((async () => {
-    const reply = await fetch(remote(`${RAW}/${path}`), { cache: "no-cache" });
-    if (!reply.ok) throw new Error(`${path}: error ${reply.status}`);
-    return reply.text();
-  })(), 25_000, path);
+async function getText(path) {
+  const reply = await fetch(remote(`${RAW}/${path}`), { cache: "no-cache" });
+  if (!reply.ok) throw new Error(`${path}: error ${reply.status}`);
+  return reply.text();
 }
 
 let versionInflight = null;

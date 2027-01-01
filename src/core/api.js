@@ -1,12 +1,9 @@
 import { TOOLS } from "../../shared/telemetryEvents.js";
-import { withTimeout } from "./timeout.js";
 
 let token = "";
 export const setToken = (value) => { token = value; };
 
-const call = (path, options) => withTimeout(request(path, options), 20_000, "The server");
-
-async function request(path, options = {}) {
+async function call(path, options = {}) {
   const reply = await fetch(path, {
     ...options,
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, ...(options.headers || {}) },

@@ -1,7 +1,7 @@
 // Pantalla CALENDAR: lineas de tiempo por semanas (estilo ZZZ). Fechas en la zona horaria del usuario.
 import { h, mount } from "../../ui/dom.js";
 import { barColor, barSpan, buildWeeks, dayLabel, fmtDate, fmtLong, fmtTime, isoWeek, normalize, readLast, timerText, visibleWeeks, weekCount } from "./calendarModel.js";
-import { icon, missingImage } from "../../ui/icons.js";
+import { icon } from "../../ui/icons.js";
 import { fetchCalendar, fetchLast, remote } from "../../core/remote.js";
 import { prefGet, prefSet } from "../../core/prefs.js";
 import { errorScreen } from "../error/error.js";
@@ -18,7 +18,7 @@ const NOTE = "ℹ️ The date is from your timezone, not from Japan.";
 const logoBox = (src, zoom = false) => {
   const url = src ? remote(src) : "";                 // las URL de imagen pasan por el proxy de Discord (/tw, /kj8)
   const box = h("div", { class: `dlogo${zoom && url ? " zoom" : ""}`, onClick: zoom && url ? () => zoomImage(url) : null },
-    url ? h("img", { src: url, alt: "" }) : missingImage());
+    url ? h("img", { src: url, alt: "" }) : icon("broken_image"));
   box.querySelector("img")?.addEventListener("error", () => box.replaceWith(logoBox("")), { once: true });   // URL firmada caducada: icono vacio, sin zoom
   return box;
 };
@@ -79,7 +79,7 @@ export async function calendarScreen(app) {
     fetchedAt = Date.now();
   }
   const stopLoading = startLoading({ delay: 0 });                     // pantalla de carga mientras se baja el calendario
-  try { await load(); } catch (err) { stopLoading(false); return errorScreen(app, err, "Couldn't load the calendar."); }
+  try { await load(); } catch (err) { stopLoading(); return errorScreen(app, err, "Couldn't load the calendar."); }
   stopLoading();
 
   let weeks, from, to, total;

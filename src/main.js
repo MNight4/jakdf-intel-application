@@ -18,8 +18,6 @@ import * as S from "./screens/squad/squadState.js";
 import { toast } from "./ui/ui.js";
 import { startLastWatch } from "./core/lastWatch.js";
 import "./styles/styles.css";
-import "./ui/loading.css";
-import { withTimeout } from "./core/timeout.js";
 
 configureZlib({ deflate: (b) => zlibSync(b, { level: 9 }), inflate: (b) => unzlibSync(b) });
 
@@ -82,23 +80,20 @@ for (const promise of Object.values(early)) promise.catch(() => {});
 (async () => {
   let stage = "";                                              // que se estaba haciendo si algo falla
   watchCompactMode();
-  const stopLoading = startLoading({ delay: 0, maxCreep: 30 }); // no pasar de 30 hasta que Discord conteste: mas arriba parece colgado
+  const stopLoading = startLoading({ delay: 0 });          // mientras Discord y el servidor responden
   try {
     stage = "Couldn't sign in with Discord.";
     const session = await login();
-    stopLoading.progress(35);
     setToken(session.token);
     state.user = session.user;
     stage = "Couldn't load the units list.";
-    await withTimeout(early.colors, 30_000, "The colors file");
-    state.roster = sortRoster(await withTimeout(early.roster, 30_000, "The units list"));
-    stopLoading.progress(65);
+    await early.colors;
+    state.roster = sortRoster(await early.roster);
     stage = "Couldn't load the weapons and uniparts.";
-    const [weapons, uniparts, calc] = await withTimeout(Promise.all([early.weapons, early.uniparts, early.calc]), 30_000, "The game data");
+    const [weapons, uniparts, calc] = await Promise.all([early.weapons, early.uniparts, early.calc]);
     state.weapons = weapons.sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
     state.weaponByUuid = new Map(state.weapons.map((w) => [w.uuid, w]));
     state.unipart = new Map(uniparts.map((u) => [u.uuid, u]));
-    stopLoading.progress(90);
     applyCharacterRules(calc, state.roster);
     state.calc = calc;
     stage = "";
@@ -119,7 +114,7 @@ for (const promise of Object.values(early)) promise.catch(() => {});
     stopLoading();
     startLastWatch();
   } catch (err) {
-    stopLoading(false);
+    stopLoading();
     errorScreen(app, err, stage);
   }
 })();

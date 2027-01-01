@@ -5,7 +5,7 @@ import { h, mount } from "../../ui/dom.js";
 import { openAccountSearch } from "../../ui/accountSearch.js";
 import { countActive, dropdown, openFilterDialog, passes } from "./controls.js";
 import { sdk } from "../../core/discord.js";
-import { icon, missingImage } from "../../ui/icons.js";
+import { icon } from "../../ui/icons.js";
 import { stopAllLoading, withLoading } from "../../ui/loading.js";
 import { characterReport, equippedWeapon, hasPotential, statDiff } from "./profileModel.js";
 import { RANK_COLORS } from "./rank.js";
@@ -40,9 +40,10 @@ function avatarFor(id, mine, hash = null) {
   return avatarImg(id, { hash: mine ? state.user.avatar : hash, cls: "pavatar", name: state.names.get(id) || "?", withDefault: true });
 }
 
-function gearIcon(kind, uuid) {
+function gearIcon(kind, uuid, name = "") {
+  const fallback = h("span", { class: "fallback" }, String(name).replace(/^\[[^\]]*\]\s*/, "").slice(0, 2));
   const img = h("img", { alt: "", loading: "lazy", draggable: "false" });
-  return withFallback(img, assetSources(kind === "weapon" ? "weapons" : "uniparts", uuid), () => img.replaceWith(missingImage("fallback")));
+  return withFallback(img, assetSources(kind === "weapon" ? "weapons" : "uniparts", uuid), () => img.replaceWith(fallback));
 }
 
 const weaponName = (uuid) => state.weaponByUuid.get(Number(uuid))?.name || `#${uuid}`;
@@ -151,7 +152,7 @@ function revealBuild(profile, char) {
   const report = characterReport(state.calc, profile, cid);
   const w = report.weapon;
   const body = [
-    h("div", { class: "bwep" }, w ? gearIcon("weapon", w.id) : h("span", { class: "fallback" }, "-"),
+    h("div", { class: "bwep" }, w ? gearIcon("weapon", w.id, weaponName(w.id)) : h("span", { class: "fallback" }, "-"),
       h("div", {}, h("small", {}, "Weapon"), h("b", {}, w ? weaponName(w.id) : "No weapon equipped"))),
     ...(w ? [weaponData(w)] : []),
     h("hr", {}),
@@ -160,7 +161,7 @@ function revealBuild(profile, char) {
     if (!group.series) { body.push(h("p", { class: "bgroup off" }, `Unipart ${g + 1}: empty`), h("hr", {})); return; }
     const mat = state.calc.series[group.series];
     body.push(
-      h("div", { class: `bgroup${g === report.best ? " best" : ""}` }, gearIcon("unipart", mat.m),
+      h("div", { class: `bgroup${g === report.best ? " best" : ""}` }, gearIcon("unipart", mat.m, "U"),
         h("div", {}, h("b", {}, `Unipart ${g + 1}`), h("small", {}, seriesLabel(group.series)), g === report.best ? h("em", {}, "best group") : null)),
       h("div", { class: "bpieces" }, SLOTS.map((slot, i) => h("span", {}, `${SLOT_NAMES[slot]}: ${pieceText(group.pieces[i])}`))),
       statsPanel(report.groups[g]), h("hr", {}));
@@ -238,7 +239,7 @@ export async function profileScreen(app, opts = {}) {
     } else {
       const values = filterValues("weapons", ownedWeapon);
       nodes = [h("div", { class: "grid pgrid" }, state.weapons.filter((w) => passes(filters.weapons, w, values) && (!text || q(w.name).includes(text))).map((w) =>
-        h("div", { class: `cell${ownedWeapon(w) ? "" : " locked"}`, role: "button", "data-uuid": w.uuid }, gearIcon("weapon", w.uuid))))];
+        h("div", { class: `cell${ownedWeapon(w) ? "" : " locked"}`, role: "button", "data-uuid": w.uuid }, gearIcon("weapon", w.uuid, w.name))))];
     }
     list.replaceChildren(...nodes);
     filterBtn.refresh();
@@ -380,7 +381,7 @@ export async function profileEditScreen(app) {
       row.classList.toggle("locked", !g);
       const own = g ? weaponStats(data, { id: wid, level: g.level, stage: g.stage, amp: g.amp }) : null;
       row.replaceChildren(
-        h("div", { class: "cell" }, gearIcon("weapon", w.uuid)),
+        h("div", { class: "cell" }, gearIcon("weapon", w.uuid, w.name)),
         h("div", { class: "einfo" },
           nameLine(w.type, WEAPON_COLOR, w.base || w.name),
           ...weaponFields(wid),
@@ -449,7 +450,7 @@ export async function profileEditScreen(app) {
       const wsel = dropdown({ label: "Weapon", value: String(build.weapon || 0), placeholder: canUseWeapon ? "- No weapon -" : "- Disabled for this character -", disabled: !canUseWeapon,
         options: [{ value: "0", label: "- No weapon -" }, ...fitting],
         onChange: (v) => { build.weapon = Number(v) || 0; sync(); draw(); } });
-      const nodes = [h("div", { class: "bwep" }, build.weapon ? gearIcon("weapon", build.weapon) : h("span", { class: "fallback" }, "-"),
+      const nodes = [h("div", { class: "bwep" }, build.weapon ? gearIcon("weapon", build.weapon, weaponName(build.weapon)) : h("span", { class: "fallback" }, "-"),
         h("div", { class: "grow" }, h("small", {}, "Weapon"), wsel))];
       if (build.weapon && canUseWeapon) nodes.push(h("div", { class: "bwfields" }, ...weaponFields(String(build.weapon), draw, cid)));
       if (weapon) nodes.push(weaponData(weapon, false));        // Level / Ascension / Amplify ya estan en los dropdowns de arriba
@@ -477,7 +478,7 @@ export async function profileEditScreen(app) {
         const cmp = dropdown({ label: "Compare with", cls: "cmp", value: String(compare[g]),
           options: Array.from({ length: GROUPS }, (_, k) => ({ value: String(k), label: k === g ? "No comparison" : `Compare with Unipart ${k + 1}` })),
           onChange: (v) => { compare[g] = Number(v); draw(); } });
-        nodes.push(h("div", { class: "bgroup" }, mat ? gearIcon("unipart", mat.m) : h("span", { class: "fallback" }, "-"),
+        nodes.push(h("div", { class: "bgroup" }, mat ? gearIcon("unipart", mat.m, "U") : h("span", { class: "fallback" }, "-"),
           h("div", { class: "grow" }, h("b", {}, `Unipart ${g + 1}`), ssel)),
         h("div", { class: "bpieces edit" }, pieces),
         ...(stats[g] ? [statsPanel(stats[g], against), cmp] : [h("p", { class: "hint" }, canUseParts ? "Pick a material to see the stats." : "Uniparts are unavailable at the current potential.")]), h("hr", {}));

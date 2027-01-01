@@ -1,6 +1,6 @@
 import "./news-desk.css";
 import { h } from "../../ui/dom.js";
-import { icon, missingImage, orMissing } from "../../ui/icons.js";
+import { icon } from "../../ui/icons.js";
 import { trackTool } from "../../core/api.js";
 import { inDiscord, remote } from "../../core/remote.js";
 import { loadArticle, loadDesk } from "../../core/newsData.js";
@@ -10,8 +10,6 @@ import { setGameOffline } from "../../ui/outage.js";
 import { isArticleSlide } from "../../../shared/newsSlides.js";
 
 const media = (url) => remote(url);
-const noMedia = () => h("div",{class:"desk-no-media"},missingImage());
-const noThumb = () => h("span",{class:"article-thumb empty"},missingImage());
 const date = (stamp) => stamp ? new Date(stamp * 1000).toLocaleDateString("en-GB", {timeZone:"UTC"}) : "";
 function external(url) {
   if (inDiscord()) import("../../core/discord.js").then(({sdk}) => sdk.commands.openExternalLink({url}).catch(() => window.open(url,"_blank","noopener")));
@@ -99,7 +97,6 @@ function renderArticle(article, listColor) {
   const posted = Number(article.posted) || 0;
   const stamp = posted ? h("p",{class:"article-stamp"},article.category ? h("span",{class:"cat"},`${article.category} - `) : null,dateNode(posted * 1000)) : null;
   const top = h("div",{class:"article-top",style:`--article-color:#${color}`},h("div",{class:"article-title"},article.title),stamp);
-  content.querySelectorAll("img").forEach((img) => orMissing(img));   // antes de sacar el banner: cubre los dos
   const banner = takeBanner(content);
   if (banner) top.append(banner);
   const separator = h("hr",{class:"article-sep"});   // debajo del banner, o del titulo si no hay banner
@@ -133,7 +130,7 @@ export async function mountNewsDesk(slot) {
     const pane = h("div",{class:"desk-articles"},h("div",{class:"desk-heading"},h("b",{},"ARTICLES"),h("small",{},desk.updated || `${desk.articles.length}`)));
     const rows = h("div",{class:"article-list"});
     (desk.articles || []).forEach((article) => {
-      const thumb = article.logo ? orMissing(h("img",{class:"article-thumb",src:media(article.logo),alt:""}),noThumb) : noThumb();
+      const thumb = article.logo ? h("img",{class:"article-thumb",src:media(article.logo),alt:""}) : h("span",{class:"article-thumb empty"},icon("breaking_news_alt_1"));
       const expiry = article.expire ? h("span",{class:"desk-countdown","data-expire":String(article.expire)}) : null;
       rows.append(h("button",{class:"article-row",style:`--stripe:#${article.color}`,onClick:()=>openArticle(article.id,article.color)},
         thumb,h("span",{class:"article-copy"},h("b",{},article.title),h("small",{},`${article.type}${article.posted ? ` · ${date(article.posted)}` : ""}`,expiry))));
@@ -163,10 +160,9 @@ export async function mountNewsDesk(slot) {
       };
       slides.forEach((s,i)=>{
         let mediaNode;
-        if(s.video) mediaNode=h("video",{src:media(s.media),muted:true,playsInline:true,preload:"metadata",onEnded:()=>{slideStates[i].videoDone=true;if(!slideStates[i].longText&&index===i)advance(i+1);else finishIfReady(i);},onError:()=>{if(!mediaNode.nextSibling?.classList?.contains("desk-no-media")){mediaNode.style.display="none";mediaNode.after(noMedia());}slideStates[i].videoDone=true;if(!slideStates[i].longText&&index===i)advance(i+1);else finishIfReady(i);}});
+        if(s.video) mediaNode=h("video",{src:media(s.media),muted:true,playsInline:true,preload:"metadata",onEnded:()=>{slideStates[i].videoDone=true;if(!slideStates[i].longText&&index===i)advance(i+1);else finishIfReady(i);},onError:()=>{slideStates[i].videoDone=true;if(!slideStates[i].longText&&index===i)advance(i+1);else finishIfReady(i);}});
         else if(s.media) mediaNode=h("img",{src:media(s.media),alt:"",draggable:"false"});
-        else mediaNode=noMedia();
-        if(s.media && !s.video) orMissing(mediaNode,noMedia);
+        else mediaNode=h("div",{class:"desk-no-media"},icon("breaking_news_alt_1"));
         const remaining=s.expire?h("span",{class:"desk-countdown","data-expire":String(s.expire)}):null;
         const captionText=h("span",{class:"desk-caption-text"},s.text||"");
         const captionViewport=h("span",{class:"desk-caption-viewport"},captionText);

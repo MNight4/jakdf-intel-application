@@ -66,7 +66,7 @@ export async function clearCache() {
     go("home");
     toast("Cache cleared");
   } catch (err) {
-    stop(false);
+    stop();
     errorScreen(document.getElementById("app"), err, "Couldn't refresh the data.");
   }
 }

@@ -36,6 +36,7 @@ const ICONS = {
   calendar_month: `<g ${S}><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></g><g ${F}><rect x="7" y="13" width="2.4" height="2.4"/><rect x="10.8" y="13" width="2.4" height="2.4"/><rect x="14.6" y="13" width="2.4" height="2.4"/><rect x="7" y="16.6" width="2.4" height="2.4"/><rect x="10.8" y="16.6" width="2.4" height="2.4"/></g>`,
   close: `<path ${S} d="M6 6l12 12M18 6L6 18"/>`,
   delete_forever: `<g ${S}><path d="M5 6.5h14M9.5 6.5V4.5h5v2M6.5 6.5l.9 13h9.2l.9-13"/><path d="M10 10.5l4 5M14 10.5l-4 5"/></g>`,
+  broken_image: `<g ${S}><path d="M4 4h16v16H4z"/><path d="M4 15l4-4 3 3M14 20l4-5 2 2"/></g><g ${F}><circle cx="15.5" cy="8.5" r="1.6"/></g>`,
   event_busy: `<g ${S}><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M9.5 12.5l5 5M14.5 12.5l-5 5"/></g>`,
   breaking_news_alt_1: `<g ${S}><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 8v5"/></g><circle cx="12" cy="16.3" r="1.1" ${F}/>`,
 };
@@ -47,25 +48,4 @@ export function icon(name) {
   span.setAttribute("aria-hidden", "true");
   span.innerHTML = `<svg viewBox="0 0 24 24" focusable="false">${ICONS[name] || ""}</svg>`;
   return span;
-}
-
-/** Logo que se muestra cuando una imagen o un icono no carga (o no viene en los datos). */
-export const NO_IMAGE = "/img/no-image.png";
-if (typeof Image === "function") new Image().src = NO_IMAGE;     // se baja al arrancar: asi ya esta si despues falla la red
-
-/** Como ``icon()`` (el tamaño lo da el CSS), pero con el logo de "sin imagen" dentro. ``cls`` = clases extra. */
-export function missingImage(cls = "") {
-  const span = document.createElement("span");
-  span.className = `ico missing ${cls}`.trim();
-  span.setAttribute("aria-hidden", "true");
-  const img = document.createElement("img");
-  img.src = NO_IMAGE; img.alt = ""; img.draggable = false;
-  span.append(img);
-  return span;
-}
-
-/** Si ``img`` no carga, la cambia por el logo. Devuelve el mismo ``img``. */
-export function orMissing(img, wrap = missingImage) {
-  img.addEventListener("error", () => img.replaceWith(wrap()), { once: true });
-  return img;
 }
