@@ -1,5 +1,6 @@
 import "./news-desk.css";
 import { h } from "../../ui/dom.js";
+import { trackLoading } from "../../ui/busy.js";
 import { icon, missingImage, orMissing } from "../../ui/icons.js";
 import { trackTool } from "../../core/api.js";
 import { inDiscord, remote } from "../../core/remote.js";
@@ -99,7 +100,7 @@ function renderArticle(article, listColor) {
   const posted = Number(article.posted) || 0;
   const stamp = posted ? h("p",{class:"article-stamp"},article.category ? h("span",{class:"cat"},`${article.category} - `) : null,dateNode(posted * 1000)) : null;
   const top = h("div",{class:"article-top",style:`--article-color:#${color}`},h("div",{class:"article-title"},article.title),stamp);
-  content.querySelectorAll("img").forEach((img) => orMissing(img));   // antes de sacar el banner: cubre los dos
+  content.querySelectorAll("img").forEach((img) => orMissing(trackLoading(img)));   // antes de sacar el banner: cubre los dos
   const banner = takeBanner(content);
   if (banner) top.append(banner);
   const separator = h("hr",{class:"article-sep"});   // debajo del banner, o del titulo si no hay banner

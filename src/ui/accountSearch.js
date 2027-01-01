@@ -1,5 +1,6 @@
 // Ventana de busqueda de jugadores (por @username o ID). ``onPick({ userId, username })`` se llama al elegir uno.
 // No busca nada mientras escribes: solo al pulsar el boton de buscar (o Enter, que es lo mismo).
+import { busy } from "./busy.js";
 import { searchProfiles } from "../core/api.js";
 import { h } from "./dom.js";
 import { icon } from "./icons.js";
@@ -30,7 +31,7 @@ export function openAccountSearch(onPick) {
     if (q.length < MIN_CHARS) { seq++; results.replaceChildren(h("p", { class: "hint" }, HINT)); return; }
     const mine = ++seq;
     button.disabled = true;
-    results.replaceChildren(h("p", { class: "hint" }, "Searching…"));
+    results.replaceChildren(h("p", { class: "hint" }, busy(), "Searching…"));
     try {
       const found = await searchProfiles(q);
       if (mine === seq) show(found);

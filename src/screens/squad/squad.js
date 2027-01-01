@@ -1,3 +1,4 @@
+import { busy } from "../../ui/busy.js";
 import { CodeError, MAX_DESCRIPTION, MAX_NEWLINES, countNewlines, decode } from "../../../shared/squadCodec.js";
 import { uploadShareImage } from "../../core/api.js";
 import { openAccountSearch } from "../../ui/accountSearch.js";
@@ -134,7 +135,7 @@ export async function squadScreen(app, opts = {}) {
     const run = ++previewRun;
     previewImg.hidden = true;
     previewHint.hidden = false;
-    previewHint.textContent = "Making the image…";
+    previewHint.replaceChildren(busy(), "Making the image…");
     const blob = await buildImage(2);
     if (run !== previewRun || !previewing) return;          // se salio del modo mientras se dibujaba
     if (!blob) { previewHint.textContent = "Couldn't make the image."; return; }

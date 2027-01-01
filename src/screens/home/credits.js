@@ -1,4 +1,5 @@
 // Ventana de creditos y cambios (textos de app_credit.txt y app_changelog.txt del repositorio de respaldo).
+import { busy } from "../../ui/busy.js";
 import { h } from "../../ui/dom.js";
 import { sdk } from "../../core/discord.js";
 import { bustImages, fetchChangelog, fetchCredit, resetDataCache } from "../../core/remote.js";
@@ -72,8 +73,8 @@ export async function clearCache() {
 }
 
 export function openCredits() {
-  const credit = h("div", { class: "credit" }, h("p", { class: "hint" }, "Loading…"));
-  const log = dragScrollBox([h("p", { class: "hint" }, "Loading…")], "changelog");
+  const credit = h("div", { class: "credit" }, h("p", { class: "hint" }, busy(), "Loading…"));
+  const log = dragScrollBox([h("p", { class: "hint" }, busy(), "Loading…")], "changelog");
   const fill = (el, loader, make) => loader().then((t) => el.replaceChildren(...make(t)))
     .catch(() => el.replaceChildren(h("p", { class: "hint" }, "Not available right now.")));
   fill(credit, fetchCredit, renderText);

@@ -3,7 +3,8 @@
 .loading { position: fixed; inset: 0; z-index: 95; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; overflow: hidden; opacity: 0; transition: opacity .2s; cursor: progress;
   background: radial-gradient(ellipse at center, rgba(52, 150, 152, .96) 0%, rgba(20, 78, 80, .96) 50%, rgba(2, 14, 14, .97) 100%); }
 .loading.show { opacity: 1; }
-.loading.fade { opacity: 0; transition-duration: .35s; pointer-events: none; }
+.loading.leave { pointer-events: none; }
+.loading.fade { opacity: 0; transition-duration: .15s; }
 
 .lpct { margin: 0; color: #fff; font-size: clamp(24px, 6vh, 40px); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 2px 6px #000; }
 
@@ -24,8 +25,7 @@
 
 .ltip { margin: 0; padding: 0 16px; min-height: 2.5em; max-width: min(94vw, 900px); text-align: center; color: #fff; font-size: clamp(13px, 2.6vw, 18px); line-height: 1.25; text-shadow: 0 2px 6px #000, 0 0 2px #000; }
 
-/* salida: toma impulso hacia atras, acelera y se desvanece al llegar al final de la calle */
-.loading.leave .lvan { animation: lexit .85s cubic-bezier(.55, 0, .85, .35) forwards; }
+/* salida: la mueve loading.js desde donde este */
 .loading.leave .lsway { animation: none; }
 .loading.leave .lsway img:first-child, .loading.leave .lsway img:last-child { animation-duration: .12s; }
 
@@ -35,9 +35,8 @@
 @keyframes lframe-b { 0% { opacity: 0; } 50% { opacity: 1; } }
 @keyframes lroad { from { background-position: 0 0; } to { background-position: 192px 0; } }
 @keyframes lenter { from { transform: translateX(calc(var(--road) / 2)); opacity: 0; } 45% { opacity: 1; } to { transform: translateX(0); opacity: 1; } }
-@keyframes lexit { 0% { transform: translateX(0); opacity: 1; } 22% { transform: translateX(22px); } 65% { opacity: 1; } 100% { transform: translateX(calc(var(--road) / -2)); opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .loading.boost .lboost, .lvan, .lsway, .lroad, .lsway img:first-child, .lsway img:last-child, .loading.leave .lvan { animation: none; }
+  .loading.boost .lboost, .lvan, .lsway, .lroad, .lsway img:first-child, .lsway img:last-child { animation: none; }
   .lsway img:last-child { opacity: 0; }
 }

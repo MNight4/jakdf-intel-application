@@ -30,8 +30,8 @@ function newsImage(src) {
 }
 
 /** Cuadro 16:9 vacio (cargando / sin noticias). */
-export function newsPlaceholder(text) {
-  return h("div", { class: "news empty" }, icon("breaking_news_alt_1"), h("span", {}, text));
+export function newsPlaceholder(text, art = icon("breaking_news_alt_1")) {
+  return h("div", { class: "news empty" }, art, h("span", {}, text));
 }
 
 /** ``items`` = noticias de /api/news. Devuelve el elemento, o null si no queda ninguna vigente.

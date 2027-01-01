@@ -1,13 +1,14 @@
 import { openCredits } from "./credits.js";
 import { h, mount } from "../../ui/dom.js";
-import { icon } from "../../ui/icons.js";
+import { icon, missingImage } from "../../ui/icons.js";
+import { busy } from "../../ui/busy.js";
 import { newsPlaceholder } from "./news.js";
 import { mountNewsDesk } from "./news-desk.js";
 import { go, state } from "../../core/state.js";
 import { scrollbox, userChip } from "../../ui/ui.js";
 
 export function homeScreen(app) {
-  const newsSlot = h("div", { class: "newsslot" }, newsPlaceholder("Loading news…"));
+  const newsSlot = h("div", { class: "newsslot" }, newsPlaceholder("Loading news…", busy()));
   const tile = (cls, ico, text, route) => h("button", { class: `tile ${cls}`, onClick: () => go(route) }, icon(ico), h("span", { class: "mq" }, h("span", { class: "mq-in" }, text)));
   mount(app, h("div", { class: "screen home" },
     h("h1", { class: "brand" }, h("span", {}, "JAKDF"), h("small", {}, "INTEL")),
@@ -20,6 +21,6 @@ export function homeScreen(app) {
 
   mountNewsDesk(newsSlot).catch((err) => {
     console.warn("Noticias no disponibles:", err);
-    if (newsSlot.isConnected) newsSlot.replaceChildren(newsPlaceholder("News aren't available"));
+    if (newsSlot.isConnected) newsSlot.replaceChildren(newsPlaceholder("News aren't available", missingImage()));
   });
 }

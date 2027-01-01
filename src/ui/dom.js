@@ -1,4 +1,6 @@
 // Mini ayudante para crear elementos. Todo el texto entra como nodo de texto: un nombre de usuario con "<b>" no puede inyectar HTML.
+import { trackLoading } from "./busy.js";
+
 export function h(tag, props = {}, ...children) {
   const el = document.createElement(tag);
   for (const [key, value] of Object.entries(props || {})) {
@@ -12,6 +14,7 @@ export function h(tag, props = {}, ...children) {
     if (child == null || child === false) continue;
     el.append(child instanceof Node ? child : document.createTextNode(String(child)));
   }
+  if (tag === "img" || tag === "video") trackLoading(el);
   return el;
 }
 

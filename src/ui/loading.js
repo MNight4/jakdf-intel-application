@@ -18,11 +18,12 @@ const BOOST_MS = 1200;                               // igual que la animacion `
 const BOOST_COOLDOWN_MS = 2500;                      // desde que empieza un acelerón hasta que se puede pedir otro
 const BOOST_RATE = 2.5;                              // cuanto mas rapido van la calle, las particulas y el vaiven
 const ENTER_MS = 800;                                // igual que la animacion ``lenter``
-const EXIT_MS = 850;                                 // igual que la animacion ``lexit``
-const FADE_MS = 350;                                 // igual que ``.loading.fade``
+const EXIT_MS = 250;                                 // la furgoneta sale de la pantalla
+const FADE_MS = 150;                                 // igual que ``.loading.fade``
 let pctEl = null, progressTimer = 0, leaveTimer = 0;
 let shown = 0, goal = 0;                             // porcentaje en pantalla y el minimo confirmado por quien carga
 let leaving = false;
+let exitAnim = null;
 let boostTimer = 0, boostReady = 0;
 let enteredAt = 0;                                   // cuando termina de entrar la furgoneta
 
@@ -102,6 +103,8 @@ function open() {
   if (!overlay) build();
   overlay.hidden = false;
   overlay.classList.remove("leave", "fade");
+  exitAnim?.cancel();
+  exitAnim = null;
   endBoost();
   boostReady = 0;
   enteredAt = Date.now() + ENTER_MS;
@@ -132,23 +135,24 @@ function close() {
   hideTimer = setTimeout(() => { overlay.hidden = true; }, 220);
 }
 
-/** Todo listo: el contador llega a 100, la furgoneta (ya en el medio) acelera y sale, y la pantalla se desvanece. */
+/** Todo listo: marca 100 y la furgoneta sale de la pantalla desde donde este. No hace esperar: lo de abajo ya se puede usar. */
 function leave() {
   leaving = true;
   clearInterval(progressTimer);
-  const step = Math.max(1, (100 - shown) / 5);       // llega a 100 en ~1/4 de segundo
-  progressTimer = setInterval(() => {
-    shown = Math.min(100, shown + step);
-    paint();
-    if (shown < 100 || Date.now() < enteredAt) return;     // primero termina de entrar: asi no salta
-    clearInterval(progressTimer);
-    overlay.classList.add("show", "leave");
-    leaveTimer = setTimeout(() => {
-      overlay.classList.add("fade");
-      release();                                     // ya se puede tocar lo de abajo
-      leaveTimer = setTimeout(close, FADE_MS);
-    }, EXIT_MS);
-  }, TICK_MS);
+  clearInterval(tipTimer);
+  shown = 100;
+  paint();
+  overlay.classList.add("show", "leave");
+  release();
+  const van = overlay.querySelector(".lvan");
+  const style = getComputedStyle(van);
+  const from = { transform: style.transform, opacity: style.opacity };          // puede estar todavia entrando
+  const away = -van.parentElement.getBoundingClientRect().width / 2 - window.innerWidth / 2 - van.offsetWidth;
+  if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) exitAnim = van.animate?.([from, { transform: `translateX(${away}px)`, opacity: 1 }], { duration: EXIT_MS, easing: "ease-in", fill: "forwards" });
+  leaveTimer = setTimeout(() => {
+    overlay.classList.add("fade");
+    leaveTimer = setTimeout(close, FADE_MS);
+  }, EXIT_MS - 100);                                  // el fundido empieza antes de que termine de salir
 }
 
 /** Muestra la pantalla de carga. Devuelve la funcion que la quita (varias a la vez: se queda hasta que acaben todas).
