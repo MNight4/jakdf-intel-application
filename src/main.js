@@ -11,6 +11,7 @@ import { watchCompactMode } from "./ui/compact.js";
 import { calendarScreen } from "./screens/calendar/calendar.js";
 import { errorScreen } from "./screens/error/error.js";
 import { homeScreen } from "./screens/home/home.js";
+import { anigachaScreen } from "./screens/home/anigacha.js";
 import { profileEditScreen, profileScreen } from "./screens/profile/profile.js";
 import { squadScreen } from "./screens/squad/squad.js";
 import { loadPrefixColors, routes, sortRoster, state } from "./core/state.js";
@@ -32,6 +33,7 @@ routes.profile = (opts) => { trackTool("profile"); return profileScreen(app, opt
 routes.profileEdit = () => { trackTool("profile"); return profileEditScreen(app); };
 routes.calendar = () => { trackTool("calendar"); return calendarScreen(app); };
 routes.squad = (opts) => { trackTool("squad"); return squadScreen(app, opts); };
+routes.anigacha = () => anigachaScreen(app);
 routes.error = (err) => errorScreen(app, err);
 
 // Cualquier fallo que nadie atrape tambien acaba en la pantalla de error (salvo avisos del navegador sin importancia).

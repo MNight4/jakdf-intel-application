@@ -16,7 +16,11 @@ export function homeScreen(app) {
     scrollbox(h("div", { class: "tools" },
       tile("squad", "strategy", "SQUAD BUILDER", "squad"),
       tile("profile", "assignment_ind", "PROFILE", "profile"),
-      tile("calendar", "calendar_month", "CALENDAR", "calendar")), "fill"),
+      tile("calendar", "calendar_month", "CALENDAR", "calendar"),
+      // PRUEBA TEMPORAL (AniGacha)
+      h("button", { class: "tile anigacha", onClick: () => go("anigacha") },
+        h("span", { class: "ico", "aria-hidden": "true" }, h("img", { src: "/img/anigacha-tools.png", alt: "", draggable: "false" })),
+        h("span", { class: "mq" }, h("span", { class: "mq-in" }, "BUILDS (TEST)")))), "fill"),
     h("footer", {}, h("button", { class: "abtn credit", title: "Credits and changelog", onClick: openCredits }, `v${__APP_VERSION__} · ${__APP_BUILD__}`), userChip(state.user))));
 
   mountNewsDesk(newsSlot).catch((err) => {

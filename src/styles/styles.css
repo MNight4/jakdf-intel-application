@@ -704,3 +704,9 @@ img.article-thumb.is-loading, img.avatar.is-loading, .cal .cinner img.is-loading
 .busy { display: block; width: 32px; height: 32px; margin: 0 auto 8px; image-rendering: pixelated; }
 .news.empty .ico.missing { font-size: 64px; }
 .news.empty .ico.missing img { image-rendering: pixelated; }
+
+/* ================= PRUEBA TEMPORAL: AniGacha ================= */
+.tile.anigacha { --c: #4B77D1; }
+.tile.anigacha .ico img { display: block; width: 1em; height: 1em; }
+.guide-note { flex: none; font-size: 12px; }
+.guide-frame { flex: 1; min-height: 0; width: 100%; border: 2px solid #4B77D1; background: #fff; }
